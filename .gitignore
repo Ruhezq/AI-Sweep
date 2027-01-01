@@ -1,0 +1,13 @@
+# 编译中间产物
+out/
+temp/
+
+# 日志与崩溃转储
+*.log
+*.dmp
+
+# 编辑器 / 系统垃圾
+.vs/
+.vscode/
+Thumbs.db
+desktop.ini

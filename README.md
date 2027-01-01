@@ -26,6 +26,8 @@
 release\AI-Sweep-0.3.0-hyper.exe
 ```
 
+不想 clone 代码的话，直接下最新发行版：[**AI Sweep 0.3.0**](https://github.com/Ruhezq/AI-Sweep/releases/latest)。
+
 只发一个 exe。界面用系统自带的 WebView2 运行时（Windows 11 自带）。
 
 ## AI 专项扫什么

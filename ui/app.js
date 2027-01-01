@@ -978,6 +978,22 @@ bindBridge();
   setInterval(refreshDisk, 30000);
 })();
 
+/* ----------------------------- 赞赏 ----------------------------- */
+
+const sponsorMask = document.getElementById('sponsorMask');
+const btnSponsor = document.getElementById('btnSponsor');
+const sponsorClose = document.getElementById('sponsorClose');
+
+function closeSponsor() { if (sponsorMask) sponsorMask.hidden = true; }
+
+if (btnSponsor && sponsorMask) {
+  btnSponsor.addEventListener('click', () => { sponsorMask.hidden = false; btnSponsor.blur(); });
+}
+if (sponsorClose) sponsorClose.addEventListener('click', closeSponsor);
+if (sponsorMask) {
+  sponsorMask.addEventListener('click', (e) => { if (e.target === sponsorMask) closeSponsor(); });
+}
+
 window.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') closeModal();
+  if (e.key === 'Escape') { closeModal(); closeSponsor(); }
 });

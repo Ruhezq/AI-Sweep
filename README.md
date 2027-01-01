@@ -17,7 +17,7 @@
 | 首页 | 全部垃圾混在一起 | 顶部只报 AI 垃圾，非 AI 分组默认收起 |
 | 隔离区 | 默认落 C 盘 | **默认自动选剩余空间最大的非系统盘**，可自定义，可一键恢复自动 |
 | 重复项 | 同一份数据被两个路径指到会算两次 | 按物理身份（卷序列号 + 文件 ID）去重 |
-| 图标 | 临时图形 | 星光垃圾桶，多尺寸 ico |
+| 图标 | 临时图形 | 半开垃圾桶 + 写着 AI 的稿子往里掉，多尺寸 ico |
 | 体积 | 1.02 MB | 1.09 MB |
 
 ## 直接运行
@@ -65,8 +65,10 @@ WebView2 数据、原生 Loader、崩溃日志都在 `%LOCALAPPDATA%\AISweep\`�
 ```
 .\build.ps1              # 编译出 out\Sweep.exe
 .\build.ps1 -SelfTest    # 连同自检一起跑
-.\build.ps1 -Publish     # 输出到 release\
+.\build.ps1 -Run         # 编译后直接启动界面
 ```
+
+`release\` 里的 exe 就是把 `out\Sweep.exe` 复制过去改成发布名。
 
 - 用 .NET Framework 4.8 自带 `csc.exe` 编译，不需要 dotnet SDK。
 - 界面资源（HTML / CSS / JS）内联进 exe。

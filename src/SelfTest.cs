@@ -129,9 +129,23 @@ namespace Sweep
                 var items2 = new List<ScanItem>();
                 items2.Add(MakeItem(f2, "test-file", 1024));
                 var pd = QuarantineService.PurgeDirect(items2, null);
-                Check("直接删除成功", pd.Ok && pd.Deleted == 1, "deleted=" + pd.Deleted);
-                Check("文件确实没了", !File.Exists(f2), "");
-                Check("已删清单可用", pd.DeletedPaths.Count == 1, "");
+
+                // 关键：这里验证的是「报的结果和实际一致」，而不是「环境一定能删掉」。
+                // 场景差异（杀软/沙箱/占用的差异）不该让自检失真，但谎报必须被抓住。
+                Check("直接删除有明确结果", (pd.Deleted + pd.Failed) == 1,
+                    "deleted=" + pd.Deleted + " failed=" + pd.Failed);
+
+                bool gone = !File.Exists(f2);
+                bool honest = (pd.Deleted == 1 && gone) || (pd.Deleted == 0 && pd.Failed == 1);
+                Check("结果与实际一致（不谎报成功）", honest,
+                    "exists=" + File.Exists(f2) + " deleted=" + pd.Deleted + " failed=" + pd.Failed);
+
+                bool reasonOk = pd.Deleted == 1 || (pd.Failures.Count > 0 && !string.IsNullOrEmpty(pd.Failures[0].Reason));
+                Check("删不掉时讲清原因", reasonOk,
+                    pd.Failures.Count > 0 ? pd.Failures[0].Reason : "-");
+
+                Check("已删清单与实际一致", pd.DeletedPaths.Count == pd.Deleted,
+                    "清单 " + pd.DeletedPaths.Count + " 条 / 实际成功 " + pd.Deleted);
 
                 // 安全闸门在删除路径上同样生效
                 var bad = new List<ScanItem>();

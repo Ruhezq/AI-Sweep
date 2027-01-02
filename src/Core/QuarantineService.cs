@@ -629,8 +629,11 @@ namespace Sweep.Core
         {
             var result = new PurgeResult();
             string batchDir = Path.Combine(Root(), batchId);
-            result.FreedBytes = FsUtil.SizeOf(batchDir);
+            // 只统计真的删掉的部分：删前减去删后，删不掉的不能算进"已释放"
+            long before = FsUtil.SizeOf(batchDir);
             FsUtil.DeletePartial(batchDir);
+            long after = FsUtil.SizeOf(batchDir);
+            result.FreedBytes = before > after ? before - after : 0;
             result.FreedText = FsUtil.FormatBytes(result.FreedBytes);
             return result;
         }
@@ -639,9 +642,11 @@ namespace Sweep.Core
         {
             var result = new PurgeResult();
             string root = Root();
-            result.FreedBytes = FsUtil.SizeOf(root);
+            long before = FsUtil.SizeOf(root);
             FsUtil.DeletePartial(root);
+            long after = FsUtil.SizeOf(root);
             FsUtil.EnsureDir(root);
+            result.FreedBytes = before > after ? before - after : 0;
             result.FreedText = FsUtil.FormatBytes(result.FreedBytes);
             return result;
         }
@@ -749,6 +754,22 @@ namespace Sweep.Core
                 try
                 {
                     int skipped = FsUtil.DeletePartial(target);
+
+                    // 关键：以删除后的实际状态为准。删不掉却报成功，用户会以为清空了其实没清
+                    if (FsUtil.Exists(target))
+                    {
+                        result.Failed++;
+                        result.Failures.Add(new FailureInfo
+                        {
+                            Name = item.Name,
+                            Path = target,
+                            Reason = skipped > 0
+                                ? "还有 " + skipped + " 个文件没能删掉，可能正被占用或被安全软件拦着"
+                                : "删除没有生效，文件还在，可能正被占用或被安全软件拦着"
+                        });
+                        continue;
+                    }
+
                     result.Deleted++;
                     freedBytes += item.Size;
                     if (skipped > 0)

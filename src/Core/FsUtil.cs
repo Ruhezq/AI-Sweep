@@ -348,8 +348,29 @@ namespace Sweep.Core
             catch { }
         }
 
-        /// <summary>删除目录/文件，尽量删；返回没能删掉的子项数量</summary>
+        /// <summary>删除目录/文件，尽量删；返回没能删掉的子项数量。以删除后是否还存在为准，不看有没有抛异常</summary>
         public static int DeletePartial(string target)
+        {
+            if (TryDeleteOnce(target)) return 0;
+            if (!Exists(target)) return 0;
+
+            // 第二遍：略等再试，应对杀毒、索引服务、刚关闭的句柄造成的瞬时占用
+            try { System.Threading.Thread.Sleep(120); } catch { }
+            if (TryDeleteOnce(target)) return 0;
+            if (!Exists(target)) return 0;
+
+            // 目录没删干净，逐个往下删，能删多少算多少
+            if (Directory.Exists(target))
+            {
+                int n = DeleteDirPartial(target);
+                if (!Directory.Exists(target)) return 0;
+                return n > 0 ? n : 1;
+            }
+            return 1;
+        }
+
+        /// <summary>尝试删一次，返回是否真的删掉了（以删除后的实际状态为准）</summary>
+        private static bool TryDeleteOnce(string target)
         {
             try
             {
@@ -357,21 +378,18 @@ namespace Sweep.Core
                 {
                     File.SetAttributes(target, FileAttributes.Normal);
                     File.Delete(target);
-                    return 0;
+                    return !File.Exists(target);
                 }
-                if (!Directory.Exists(target)) return 0;
-                Directory.Delete(target, true);
-                return 0;
+                if (Directory.Exists(target))
+                {
+                    Directory.Delete(target, true);
+                    return !Directory.Exists(target);
+                }
+                return true;
             }
             catch (Exception)
             {
-                if (File.Exists(target))
-                {
-                    try { File.Delete(target); return 0; }
-                    catch { return 1; }
-                }
-                if (!Directory.Exists(target)) return 0;
-                return DeleteDirPartial(target);
+                return !Exists(target);
             }
         }
 

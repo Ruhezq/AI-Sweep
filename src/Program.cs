@@ -434,7 +434,7 @@ namespace Sweep
                 var p = Platform.Current;
                 var d = new Dictionary<string, object>();
                 d["name"] = "AI Sweep";
-                d["version"] = "0.3.0";
+                d["version"] = "0.3.1";
                 d["platform"] = p.Label;
                 d["elevated"] = p.IsElevated();
                 d["quarantineRoot"] = QuarantineService.Root();

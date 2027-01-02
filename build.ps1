@@ -67,7 +67,7 @@ Write-Host ("      大小：{0:N0} 字节（{1:N2} MB）" -f $exe.Length, ($exe.
 # ---------- 3. 发布副本 ----------
 $release = Join-Path $root 'release'
 New-Item -ItemType Directory -Force -Path $release | Out-Null
-$pubName = 'AI-Sweep-0.3.0-hyper.exe'
+$pubName = 'AI-Sweep-0.3.1-hyper.exe'
 Copy-Item $exePath (Join-Path $release $pubName) -Force
 Write-Host ("      发布：{0}" -f (Join-Path $release $pubName))
 
